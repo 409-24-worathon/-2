@@ -1,4 +1,5 @@
 """ระบบเติมเงินโรงอาหารออนไลน์ (Yupparaj Canteen Top-up) - การเติมเงินเป็นการจำลอง"""
+import base64
 import hashlib
 import hmac
 import secrets
@@ -9,14 +10,28 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import streamlit as st
+from PIL import Image
 
 BASE_DIR = Path(__file__).parent
 DB_PATH = BASE_DIR / "canteen.db"
 LOGO_PATH = BASE_DIR / "logo.png"
+
+
+def logo_ok():
+    # เช็กว่า logo.png เป็นรูปภาพจริง ถ้าไฟล์เสียแอปจะไม่ล่ม
+    try:
+        with Image.open(LOGO_PATH) as image:
+            image.verify()
+        return True
+    except Exception:
+        return False
+
+
+HAS_LOGO = logo_ok()
 TH_TIME = timezone(timedelta(hours=7))  # เวลาประเทศไทย
 MAX_TOPUP = 5000.0                      # เติมได้สูงสุดต่อครั้ง
 
-st.set_page_config(page_title="Yupparaj Canteen Top-up", page_icon="🍱", layout="centered")
+st.set_page_config(page_title="Yupparaj Canteen Top-up", page_icon=str(LOGO_PATH) if HAS_LOGO else "🏫", layout="centered")
 
 
 # ---------- ฐานข้อมูล ----------
@@ -129,26 +144,31 @@ def centered(text):
 
 
 # แบนเนอร์หัวเว็บ (รูปภาพ SVG)
-BANNER = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 240">
+BANNER = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 280">
 <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
 <stop offset="0" stop-color="#E91E84"/><stop offset="1" stop-color="#A80058"/></linearGradient></defs>
-<rect width="700" height="240" rx="28" fill="url(#g)"/>
+<rect width="700" height="280" rx="28" fill="url(#g)"/>
 <circle cx="640" cy="30" r="90" fill="#fff" opacity=".10"/>
 <circle cx="55" cy="220" r="70" fill="#fff" opacity=".10"/>
-<circle cx="350" cy="68" r="42" fill="#fff"/>
-<text x="350" y="84" font-size="44" text-anchor="middle">🍱</text>
+<circle cx="350" cy="88" r="68" fill="#fff"/>
+{LOGO}
 <g fill="#fff" text-anchor="middle" font-family="Prompt, Tahoma, sans-serif">
-<text x="350" y="160" font-size="36" font-weight="700">Yupparaj Canteen Top-up</text>
-<text x="350" y="200" font-size="22">โรงเรียนยุพราชวิทยาลัย</text></g></svg>"""
+<text x="350" y="204" font-size="36" font-weight="700">Yupparaj Canteen Top-up</text>
+<text x="350" y="244" font-size="22">โรงเรียนยุพราชวิทยาลัย</text></g></svg>"""
 
 
 def header():
-    st.image(BANNER, width="stretch")
+    # ฝังตราโรงเรียน (logo.png) ลงในแบนเนอร์
+    logo = ""
+    if HAS_LOGO:
+        data = base64.b64encode(LOGO_PATH.read_bytes()).decode()
+        logo = f'<image x="302" y="40" width="96" height="96" href="data:image/png;base64,{data}"/>'
+    st.image(BANNER.replace("{LOGO}", logo), width="stretch")
 
 
 def sidebar():
     with st.sidebar:
-        if LOGO_PATH.exists():
+        if HAS_LOGO:
             st.image(str(LOGO_PATH), width=80)
         st.subheader("🏫 ยุพราชวิทยาลัย")
         st.caption("ระบบเติมเงินโรงอาหารออนไลน์")
