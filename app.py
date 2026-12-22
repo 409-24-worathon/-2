@@ -128,14 +128,22 @@ def centered(text):
         st.markdown(text, width="content")
 
 
+# แบนเนอร์หัวเว็บ (รูปภาพ SVG)
+BANNER = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 240">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#E91E84"/><stop offset="1" stop-color="#A80058"/></linearGradient></defs>
+<rect width="700" height="240" rx="28" fill="url(#g)"/>
+<circle cx="640" cy="30" r="90" fill="#fff" opacity=".10"/>
+<circle cx="55" cy="220" r="70" fill="#fff" opacity=".10"/>
+<circle cx="350" cy="68" r="42" fill="#fff"/>
+<text x="350" y="84" font-size="44" text-anchor="middle">🍱</text>
+<g fill="#fff" text-anchor="middle" font-family="Prompt, Tahoma, sans-serif">
+<text x="350" y="160" font-size="36" font-weight="700">Yupparaj Canteen Top-up</text>
+<text x="350" y="200" font-size="22">โรงเรียนยุพราชวิทยาลัย</text></g></svg>"""
+
+
 def header():
-    with st.container(horizontal_alignment="center"):
-        if LOGO_PATH.exists():
-            st.image(str(LOGO_PATH), width=110)
-        else:
-            st.markdown("# :material/school:", width="content")
-    centered("## :primary[Yupparaj Canteen Top-up]")
-    centered("โรงเรียนยุพราชวิทยาลัย")
+    st.image(BANNER, width="stretch")
 
 
 def sidebar():
@@ -162,10 +170,10 @@ def login_page():
         st.success("สมัครสมาชิกสำเร็จ กรุณาเข้าสู่ระบบ")
     with st.container(border=True):
         with st.form("login_form", border=False):
-            user_id = st.text_input("เลขประจำตัวนักเรียน/บุคลากร")
-            password = st.text_input("รหัสผ่าน", type="password")
-            submitted = st.form_submit_button("เข้าสู่ระบบ (Login)", type="primary", width="stretch")
-        st.button("สมัครสมาชิก", on_click=go, args=("register",), width="stretch")
+            user_id = st.text_input("เลขประจำตัวนักเรียน/บุคลากร", icon=":material/badge:")
+            password = st.text_input("รหัสผ่าน", type="password", icon=":material/lock:")
+            submitted = st.form_submit_button("เข้าสู่ระบบ (Login)", type="primary", icon=":material/login:", width="stretch")
+        st.button("สมัครสมาชิก", on_click=go, args=("register",), icon=":material/person_add:", width="stretch")
     if submitted:
         if check_login(user_id.strip(), password):
             st.session_state.user_id = user_id.strip()
