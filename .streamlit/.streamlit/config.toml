@@ -4,3 +4,8 @@ primaryColor = "#D6006F"
 backgroundColor = "#FFFFFF"
 secondaryBackgroundColor = "#FDEAF4"
 textColor = "#2B1B24"
+borderColor = "#F3BFD9"
+showWidgetBorder = true
+baseRadius = "large"
+buttonRadius = "full"
+font = "Prompt:https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&display=swap, sans-serif"
