@@ -2,6 +2,7 @@
 import base64
 import hashlib
 import hmac
+import io
 import secrets
 import sqlite3
 import uuid
@@ -9,29 +10,19 @@ from contextlib import closing
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import qrcode
 import streamlit as st
 from PIL import Image
 
+from logo_data import LOGO_B64
+
 BASE_DIR = Path(__file__).parent
 DB_PATH = BASE_DIR / "canteen.db"
-LOGO_PATH = BASE_DIR / "logo.png"
-
-
-def logo_ok():
-    # เช็กว่า logo.png เป็นรูปภาพจริง ถ้าไฟล์เสียแอปจะไม่ล่ม
-    try:
-        with Image.open(LOGO_PATH) as image:
-            image.verify()
-        return True
-    except Exception:
-        return False
-
-
-HAS_LOGO = logo_ok()
+LOGO_BYTES = base64.b64decode(LOGO_B64)
 TH_TIME = timezone(timedelta(hours=7))  # เวลาประเทศไทย
 MAX_TOPUP = 5000.0                      # เติมได้สูงสุดต่อครั้ง
 
-st.set_page_config(page_title="Yupparaj Canteen Top-up", page_icon=str(LOGO_PATH) if HAS_LOGO else "🏫", layout="centered")
+st.set_page_config(page_title="Yupparaj Canteen Top-up", page_icon=Image.open(io.BytesIO(LOGO_BYTES)), layout="centered")
 
 
 # ---------- ฐานข้อมูล ----------
@@ -126,14 +117,19 @@ def clear_amount():
     st.session_state.amount = 0.0
 
 
-def confirm_topup():
+def make_qr():
     satang = round(st.session_state.amount * 100)
     if satang <= 0:
         st.session_state.topup_error = True
         return
+    st.session_state.pay_satang = satang
+    st.session_state.page = "qr"
+
+
+def confirm_payment():
     # กดซ้ำจะได้ request_id เดิม ฐานข้อมูลจึงปฏิเสธรายการที่สอง
-    if add_money(st.session_state.user_id, satang, st.session_state.request_id):
-        st.session_state.last_amount = satang
+    if add_money(st.session_state.user_id, st.session_state.pay_satang, st.session_state.request_id):
+        st.session_state.last_amount = st.session_state.pay_satang
     st.session_state.page = "success"
 
 
@@ -158,18 +154,14 @@ BANNER = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 280">
 
 
 def header():
-    # ฝังตราโรงเรียน (logo.png) ลงในแบนเนอร์
-    logo = ""
-    if HAS_LOGO:
-        data = base64.b64encode(LOGO_PATH.read_bytes()).decode()
-        logo = f'<image x="302" y="40" width="96" height="96" href="data:image/png;base64,{data}"/>'
+    # ฝังตราโรงเรียนลงในแบนเนอร์
+    logo = f'<image x="302" y="40" width="96" height="96" href="data:image/png;base64,{LOGO_B64}"/>'
     st.image(BANNER.replace("{LOGO}", logo), width="stretch")
 
 
 def sidebar():
     with st.sidebar:
-        if HAS_LOGO:
-            st.image(str(LOGO_PATH), width=80)
+        st.image(LOGO_BYTES, width=80)
         st.subheader("🏫 ยุพราชวิทยาลัย")
         st.caption("ระบบเติมเงินโรงอาหารออนไลน์")
         if "user_id" in st.session_state:
@@ -278,8 +270,26 @@ def topup_page(user):
         st.button("ล้างจำนวนเงิน", on_click=clear_amount, type="tertiary")
         if st.session_state.pop("topup_error", False):
             st.error("จำนวนเงินต้องมากกว่า 0 บาท")
-        st.button("ยืนยันการเติมเงิน", type="primary", on_click=confirm_topup, width="stretch")
+        st.button("ยืนยันการเติมเงิน", type="primary", on_click=make_qr, icon=":material/qr_code_2:", width="stretch")
         st.button("ย้อนกลับหน้าหลัก", on_click=go, args=("home",), width="stretch")
+
+
+# ---------- หน้าสแกน QR (จำลองการชำระเงิน) ----------
+def qr_page():
+    header()
+    satang = st.session_state.pay_satang
+    ref = st.session_state.request_id[:8].upper()
+    # ข้อความใน QR เป็นข้อมูลทดสอบ ไม่ใช่พร้อมเพย์ โอนเงินจริงไม่ได้
+    image = io.BytesIO()
+    qrcode.make(f"DEMO|YUPPARAJ-CANTEEN|REF={ref}|THB={satang / 100:.2f}").save(image, format="PNG")
+    with st.container(border=True, horizontal_alignment="center"):
+        st.subheader("สแกน QR Code", width="content")
+        st.image(image.getvalue(), width=260)
+        st.metric("ยอดชำระ", f"{satang / 100:,.2f} บาท", width="content")
+        st.caption(f"รหัสอ้างอิง {ref}", width="content")
+        st.warning("QR จำลองสำหรับสาธิต ไม่มีการตัดเงินจริง")
+        st.button("ฉันชำระเงินแล้ว (จำลอง)", type="primary", on_click=confirm_payment, width="stretch")
+        st.button("ยกเลิก", on_click=go, args=("topup",), width="stretch")
 
 
 # ---------- หน้าที่ 5: เติมเงินสำเร็จ ----------
@@ -310,6 +320,8 @@ def main():
             login_page()
     elif page == "topup":
         topup_page(user)
+    elif page == "qr":
+        qr_page()
     elif page == "success":
         success_page(user)
     else:
