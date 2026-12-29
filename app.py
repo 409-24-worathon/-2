@@ -254,7 +254,7 @@ def confirm_payment():
 
 # ---------- ส่วนประกอบหน้าจอ ----------
 def header():
-    st.markdown("""
+    st.markdown(f"""
     <div style="
         background: linear-gradient(135deg,#e91e84,#a80058);
         padding: 28px 20px;
@@ -264,6 +264,11 @@ def header():
         margin-bottom: 25px;
         box-shadow: 0 8px 25px rgba(168,0,88,0.18);
     ">
+        <div style="width: 110px; height: 110px; margin: 0 auto 12px; background: white;
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+            <img src="data:image/png;base64,{LOGO_B64}" alt="ตราโรงเรียนยุพราชวิทยาลัย"
+                style="width: 88px; height: 88px; object-fit: contain;">
+        </div>
         <div style="font-size: 30px; font-weight: 700; letter-spacing: .3px;">
             YUPPARAJ
         </div>
@@ -473,6 +478,7 @@ def qr_page():
         st.image(image.getvalue(), width=250)
         st.metric("ยอดที่ต้องชำระ", f"{satang / 100:,.2f} บาท", width="content")
         st.caption(f"รหัสอ้างอิง: {ref}", width="content")
+        st.info("QR Code นี้เป็นข้อมูลจำลอง ไม่ใช่ QR สำหรับโอนเงินจริง")
         st.button("ยืนยันการชำระเงิน (จำลอง)", type="primary", on_click=confirm_payment, width="stretch")
         st.button("ยกเลิก", on_click=go, args=("topup",), width="stretch")
 
