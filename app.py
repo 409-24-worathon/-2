@@ -2,6 +2,7 @@
 import base64
 import hashlib
 import hmac
+import html
 import io
 import secrets
 import sqlite3
@@ -22,7 +23,125 @@ LOGO_BYTES = base64.b64decode(LOGO_B64)
 TH_TIME = timezone(timedelta(hours=7))  # เวลาประเทศไทย
 MAX_TOPUP = 5000.0                      # เติมได้สูงสุดต่อครั้ง
 
-st.set_page_config(page_title="Yupparaj Canteen Top-up", page_icon=Image.open(io.BytesIO(LOGO_BYTES)), layout="centered")
+st.set_page_config(
+    page_title="Yupparaj Canteen Top-up",
+    page_icon=Image.open(io.BytesIO(LOGO_BYTES)),
+    layout="centered",
+    initial_sidebar_state="expanded"
+)
+
+# ---------- THEME ----------
+st.markdown("""
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap');
+
+html, body, [class*="css"] {
+    font-family: 'Prompt', sans-serif;
+}
+
+.stApp {
+    background: #fff7fb;
+}
+
+[data-testid="stHeader"] {
+    background: rgba(255,255,255,0);
+}
+
+.block-container {
+    max-width: 850px;
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+}
+
+h1, h2, h3 {
+    color: #a80058;
+    font-weight: 700;
+}
+
+p, label, span {
+    font-family: 'Prompt', sans-serif;
+}
+
+[data-testid="stSidebar"] {
+    background: #fff0f7;
+    border-right: 1px solid #f5c5dc;
+}
+
+[data-testid="stSidebar"] h2 {
+    color: #a80058;
+}
+
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    background: white;
+    border: 1px solid #f3c5dc;
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: 0 5px 20px rgba(168,0,88,0.06);
+}
+
+.stButton > button {
+    border-radius: 12px;
+    border: 1px solid #e7a4c5;
+    background: white;
+    color: #a80058;
+    font-weight: 600;
+    min-height: 42px;
+    transition: 0.2s;
+}
+
+.stButton > button:hover {
+    border-color: #a80058;
+    color: white;
+    background: #c21870;
+}
+
+.stButton > button[kind="primary"],
+.stFormSubmitButton > button {
+    background: linear-gradient(135deg, #e91e84, #a80058);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    min-height: 45px;
+}
+
+.stButton > button[kind="primary"]:hover,
+.stFormSubmitButton > button:hover {
+    background: #92004d;
+    color: white;
+}
+
+input, textarea {
+    border-radius: 10px !important;
+}
+
+[data-testid="stMetric"] {
+    background: #fff0f7;
+    border: 1px solid #f4c4db;
+    padding: 18px;
+    border-radius: 16px;
+}
+
+[data-testid="stMetricValue"] {
+    color: #a80058;
+    font-weight: 700;
+}
+
+[data-testid="stTabs"] button {
+    color: #a80058;
+    font-weight: 600;
+}
+
+[data-testid="stDataFrame"] {
+    border-radius: 12px;
+}
+
+.stAlert {
+    border-radius: 12px;
+}
+
+</style>
+""", unsafe_allow_html=True)
 
 
 # ---------- ฐานข้อมูล ----------
@@ -134,58 +253,73 @@ def confirm_payment():
 
 
 # ---------- ส่วนประกอบหน้าจอ ----------
-def centered(text):
-    with st.container(horizontal_alignment="center"):
-        st.markdown(text, width="content")
-
-
-# แบนเนอร์หัวเว็บ (รูปภาพ SVG)
-BANNER = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 280">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-<stop offset="0" stop-color="#E91E84"/><stop offset="1" stop-color="#A80058"/></linearGradient></defs>
-<rect width="700" height="280" rx="28" fill="url(#g)"/>
-<circle cx="640" cy="30" r="90" fill="#fff" opacity=".10"/>
-<circle cx="55" cy="220" r="70" fill="#fff" opacity=".10"/>
-<circle cx="350" cy="88" r="68" fill="#fff"/>
-{LOGO}
-<g fill="#fff" text-anchor="middle" font-family="Prompt, Tahoma, sans-serif">
-<text x="350" y="204" font-size="36" font-weight="700">Yupparaj Canteen Top-up</text>
-<text x="350" y="244" font-size="22">โรงเรียนยุพราชวิทยาลัย</text></g></svg>"""
-
-
 def header():
-    # ฝังตราโรงเรียนลงในแบนเนอร์
-    logo = f'<image x="302" y="40" width="96" height="96" href="data:image/png;base64,{LOGO_B64}"/>'
-    st.image(BANNER.replace("{LOGO}", logo), width="stretch")
+    st.markdown("""
+    <div style="
+        background: linear-gradient(135deg,#e91e84,#a80058);
+        padding: 28px 20px;
+        border-radius: 22px;
+        text-align: center;
+        color: white;
+        margin-bottom: 25px;
+        box-shadow: 0 8px 25px rgba(168,0,88,0.18);
+    ">
+        <div style="font-size: 30px; font-weight: 700; letter-spacing: .3px;">
+            YUPPARAJ
+        </div>
+        <div style="font-size: 21px; font-weight: 600;">
+            CANTEEN TOP-UP
+        </div>
+        <div style="font-size: 14px; margin-top: 7px; opacity: .9;">
+            ระบบเติมเงินโรงอาหารออนไลน์
+        </div>
+        <div style="font-size: 13px; margin-top: 3px; opacity: .85;">
+            โรงเรียนยุพราชวิทยาลัย
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
 
 def sidebar():
     with st.sidebar:
-        st.image(LOGO_BYTES, width=80)
-        st.subheader("🏫 ยุพราชวิทยาลัย")
+        st.image(LOGO_BYTES, width=100)
+        st.markdown("<h3 style='color:#a80058'>Yupparaj Canteen</h3>", unsafe_allow_html=True)
         st.caption("ระบบเติมเงินโรงอาหารออนไลน์")
+        st.divider()
+
         if "user_id" in st.session_state:
-            st.button("หน้าหลัก", icon=":material/home:", on_click=go, args=("home",), width="stretch")
-            st.button("เติมเงิน", icon=":material/add_card:", on_click=go, args=("topup",), width="stretch")
-            st.button("ออกจากระบบ", icon=":material/logout:", on_click=logout,
-                      key="side_logout", width="stretch")
+            st.button("🏠  หน้าหลัก", on_click=go, args=("home",), width="stretch")
+            st.button("💳  เติมเงิน", on_click=go, args=("topup",), width="stretch")
+            st.button("🚪  ออกจากระบบ", on_click=logout, key="side_logout", width="stretch")
         else:
-            st.button("เข้าสู่ระบบ", icon=":material/login:", on_click=go, args=("login",), width="stretch")
-            st.button("สมัครสมาชิก", icon=":material/person_add:", on_click=go, args=("register",),
+            st.button("🔐  เข้าสู่ระบบ", on_click=go, args=("login",), width="stretch")
+            st.button("📝  สมัครสมาชิก", on_click=go, args=("register",),
                       key="side_register", width="stretch")
 
 
-# ---------- หน้าที่ 1: เข้าสู่ระบบ ----------
+# ---------- หน้าเข้าสู่ระบบ ----------
 def login_page():
     header()
+
     if st.session_state.pop("registered", False):
         st.success("สมัครสมาชิกสำเร็จ กรุณาเข้าสู่ระบบ")
+
+    st.markdown(
+        "<h2 style='text-align:center'>ยินดีต้อนรับ</h2>"
+        "<p style='text-align:center;color:#888'>เข้าสู่ระบบเติมเงินโรงอาหาร</p>",
+        unsafe_allow_html=True
+    )
+
     with st.container(border=True):
+        st.markdown("### 🔐 เข้าสู่ระบบ")
+
         with st.form("login_form", border=False):
-            user_id = st.text_input("เลขประจำตัวนักเรียน/บุคลากร", icon=":material/badge:")
-            password = st.text_input("รหัสผ่าน", type="password", icon=":material/lock:")
-            submitted = st.form_submit_button("เข้าสู่ระบบ (Login)", type="primary", icon=":material/login:", width="stretch")
-        st.button("สมัครสมาชิก", on_click=go, args=("register",), icon=":material/person_add:", width="stretch")
+            user_id = st.text_input("เลขประจำตัวนักเรียน/บุคลากร", placeholder="กรอกเลขประจำตัว")
+            password = st.text_input("รหัสผ่าน", type="password", placeholder="กรอกรหัสผ่าน")
+            submitted = st.form_submit_button("เข้าสู่ระบบ", type="primary", width="stretch")
+
+        st.button("ยังไม่มีบัญชี? สมัครสมาชิก", on_click=go, args=("register",), width="stretch")
+
     if submitted:
         if check_login(user_id.strip(), password):
             st.session_state.user_id = user_id.strip()
@@ -195,19 +329,27 @@ def login_page():
             st.error("เลขประจำตัวหรือรหัสผ่านไม่ถูกต้อง")
 
 
-# ---------- หน้าที่ 2: สมัครสมาชิก ----------
+# ---------- หน้าสมัครสมาชิก ----------
 def register_page():
     header()
+
+    st.markdown(
+        "<h2 style='text-align:center'>สร้างบัญชีผู้ใช้</h2>"
+        "<p style='text-align:center;color:#888'>สมัครสมาชิกเพื่อเริ่มใช้งาน</p>",
+        unsafe_allow_html=True
+    )
+
     with st.container(border=True):
-        st.subheader("สมัครสมาชิก")
         with st.form("register_form", border=False):
             user_id = st.text_input("เลขประจำตัว", max_chars=20).strip()
             name = st.text_input("ชื่อ-นามสกุล", max_chars=80).strip()
             class_role = st.text_input("ชั้น/ห้อง หรือตำแหน่ง", max_chars=40).strip()
             password = st.text_input("รหัสผ่าน (อย่างน้อย 8 ตัว)", type="password")
             confirm = st.text_input("ยืนยันรหัสผ่าน", type="password")
-            submitted = st.form_submit_button("ยืนยันการสมัคร", type="primary", width="stretch")
+            submitted = st.form_submit_button("ยืนยันการสมัครสมาชิก", type="primary", width="stretch")
+
         st.button("กลับไปหน้าเข้าสู่ระบบ", on_click=go, args=("login",), width="stretch")
+
     if submitted:
         if not all([user_id, name, class_role, password, confirm]):
             st.error("กรุณากรอกข้อมูลให้ครบทุกช่อง")
@@ -223,82 +365,132 @@ def register_page():
             st.rerun()
 
 
-# ---------- หน้าที่ 3: หน้าหลัก ----------
+# ---------- ตารางประวัติ ----------
 def show_table(rows):
     if rows:
         st.dataframe(rows, hide_index=True, width="stretch")
     else:
-        st.info("ยังไม่มีรายการ กดเติมเงินเพื่อเริ่มใช้งาน")
+        st.info("ยังไม่มีรายการเติมเงิน")
 
 
+# ---------- หน้าหลัก Dashboard ----------
 def home_page(user):
     header()
-    st.subheader(f"ยินดีต้อนรับ {user['full_name']}")
-    st.write(f"ชั้น/ตำแหน่ง: {user['class_role']}")
+
+    # html.escape กันไม่ให้ชื่อที่ผู้ใช้กรอกถูกตีความเป็นโค้ด HTML
+    st.markdown(
+        f"<h2>สวัสดี, {html.escape(user['full_name'])}</h2>"
+        f"<p style='color:#888'>ชั้น/ตำแหน่ง: {html.escape(user['class_role'])}</p>",
+        unsafe_allow_html=True
+    )
+
     with st.container(border=True):
         st.metric("ยอดเงินคงเหลือ", f"{user['balance'] / 100:,.2f} บาท")
         st.badge(f"สถานะบัตร: {user['card_status']}", icon=":material/check_circle:", color="green")
 
-    tab_topup, tab_history, tab_profile = st.tabs(["เติมเงิน", "ประวัติการเติม", "ข้อมูลผู้ใช้"])
+    st.markdown("### เมนูการใช้งาน")
+
+    tab_topup, tab_history, tab_profile = st.tabs(["💳 เติมเงิน", "📋 ประวัติ", "👤 ข้อมูลผู้ใช้"])
+
     with tab_topup:
-        st.button("เติมเงินออนไลน์ (Top-up Now)", type="primary", on_click=go, args=("topup",), width="stretch")
-        st.markdown("**รายการล่าสุด**")
+        st.markdown("#### เติมเงินเข้าบัญชี")
+        st.write("เติมเงินเข้าระบบโรงอาหารได้ง่าย ๆ")
+        st.button("＋ เติมเงินออนไลน์", type="primary", on_click=go, args=("topup",), width="stretch")
+        st.markdown("#### รายการล่าสุด")
         show_table(get_history(user["user_id"], 5))
+
     with tab_history:
+        st.markdown("#### ประวัติการเติมเงินทั้งหมด")
         show_table(get_history(user["user_id"]))
+
     with tab_profile:
+        st.markdown("#### ข้อมูลบัญชี")
         with st.container(border=True):
-            st.write(f"เลขประจำตัว: {user['user_id']}")
-            st.write(f"ชื่อ-นามสกุล: {user['full_name']}")
-            st.write(f"ชั้น/ห้อง หรือตำแหน่ง: {user['class_role']}")
+            st.write(f"**เลขประจำตัว:** {user['user_id']}")
+            st.write(f"**ชื่อ-นามสกุล:** {user['full_name']}")
+            st.write(f"**ชั้น/ห้อง:** {user['class_role']}")
+            st.write(f"**สถานะบัตร:** {user['card_status']}")
 
     st.button("ออกจากระบบ", on_click=logout, key="main_logout", width="stretch")
 
 
-# ---------- หน้าที่ 4: เติมเงิน ----------
+# ---------- หน้าเติมเงิน ----------
 def topup_page(user):
     header()
+
+    st.markdown(
+        "<h2 style='text-align:center'>เติมเงินเข้าบัญชี</h2>"
+        "<p style='text-align:center;color:#888'>เลือกจำนวนเงินที่ต้องการเติม</p>",
+        unsafe_allow_html=True
+    )
+
     with st.container(border=True):
-        st.subheader("เติมเงิน")
-        st.write(f"ยอดเงินคงเหลือ: **{user['balance'] / 100:,.2f} บาท**")
-        st.caption("เลือกด่วน (กดซ้ำเพื่อบวกเพิ่มได้)")
-        with st.container(horizontal=True, horizontal_alignment="center"):
-            for value in (20, 50, 100, 200):
-                st.button(f"+{value} บาท", on_click=add_quick, args=(value,))
+        st.metric("ยอดเงินปัจจุบัน", f"{user['balance'] / 100:,.2f} บาท")
+
+        st.markdown("### เลือกจำนวนเงินด่วน")
+        st.caption("สามารถกดหลายครั้งเพื่อบวกจำนวนเงินได้")
+
+        cols = st.columns(4)
+        for col, value in zip(cols, (20, 50, 100, 200)):
+            with col:
+                st.button(f"+{value}", on_click=add_quick, args=(value,), width="stretch")
+
+        st.markdown("### ระบุจำนวนเงิน")
         st.number_input("จำนวนเงิน (บาท)", min_value=0.0, max_value=MAX_TOPUP, step=1.0,
                         format="%.2f", key="amount")
+        st.caption("เติมเงินได้สูงสุด 5,000 บาทต่อครั้ง")
         st.button("ล้างจำนวนเงิน", on_click=clear_amount, type="tertiary")
+
         if st.session_state.pop("topup_error", False):
             st.error("จำนวนเงินต้องมากกว่า 0 บาท")
-        st.button("ยืนยันการเติมเงิน", type="primary", on_click=make_qr, icon=":material/qr_code_2:", width="stretch")
+
+        st.divider()
+
+        st.button("ยืนยันจำนวนเงินและสร้าง QR Code", type="primary", on_click=make_qr,
+                  icon=":material/qr_code_2:", width="stretch")
         st.button("ย้อนกลับหน้าหลัก", on_click=go, args=("home",), width="stretch")
 
 
-# ---------- หน้าสแกน QR (จำลองการชำระเงิน) ----------
+# ---------- หน้า QR Code ----------
 def qr_page():
     header()
+
     satang = st.session_state.pay_satang
     ref = st.session_state.request_id[:8].upper()
+
     # ข้อความใน QR เป็นข้อมูลทดสอบ ไม่ใช่พร้อมเพย์ โอนเงินจริงไม่ได้
     image = io.BytesIO()
     qrcode.make(f"DEMO|YUPPARAJ-CANTEEN|REF={ref}|THB={satang / 100:.2f}").save(image, format="PNG")
+
+    st.markdown(
+        "<h2 style='text-align:center'>QR Code</h2>"
+        "<p style='text-align:center;color:#888'>ตรวจสอบยอดเงินก่อนยืนยัน</p>",
+        unsafe_allow_html=True
+    )
+
     with st.container(border=True, horizontal_alignment="center"):
         st.subheader("สแกน QR Code", width="content")
-        st.image(image.getvalue(), width=260)
-        st.metric("ยอดชำระ", f"{satang / 100:,.2f} บาท", width="content")
-        st.caption(f"รหัสอ้างอิง {ref}", width="content")
-        st.button("ฉันชำระเงินแล้ว (จำลอง)", type="primary", on_click=confirm_payment, width="stretch")
+        st.image(image.getvalue(), width=250)
+        st.metric("ยอดที่ต้องชำระ", f"{satang / 100:,.2f} บาท", width="content")
+        st.caption(f"รหัสอ้างอิง: {ref}", width="content")
+        st.info("QR Code นี้เป็นข้อมูลจำลอง ไม่ใช่ QR สำหรับโอนเงินจริง")
+        st.button("ยืนยันการชำระเงิน (จำลอง)", type="primary", on_click=confirm_payment, width="stretch")
         st.button("ยกเลิก", on_click=go, args=("topup",), width="stretch")
 
 
-# ---------- หน้าที่ 5: เติมเงินสำเร็จ ----------
+# ---------- หน้าเติมเงินสำเร็จ ----------
 def success_page(user):
     header()
-    with st.container(border=True):
-        centered("# ✅")
-        st.success("เติมเงินสำเร็จ!")
-        st.metric("ยอดที่เติม", f"{st.session_state.get('last_amount', 0) / 100:,.2f} บาท")
-        st.metric("ยอดคงเหลือใหม่", f"{user['balance'] / 100:,.2f} บาท")
+
+    with st.container(border=True, horizontal_alignment="center"):
+        st.markdown(
+            "<div style='font-size:65px;text-align:center'>✅</div>"
+            "<h2 style='text-align:center;color:#a80058'>เติมเงินสำเร็จ!</h2>"
+            "<p style='text-align:center;color:#888'>บันทึกรายการลงในระบบเรียบร้อย</p>",
+            unsafe_allow_html=True
+        )
+        st.metric("ยอดเงินที่เติม", f"{st.session_state.get('last_amount', 0) / 100:,.2f} บาท")
+        st.metric("ยอดเงินคงเหลือใหม่", f"{user['balance'] / 100:,.2f} บาท")
         st.button("กลับสู่หน้าหลัก", type="primary", on_click=go, args=("home",), width="stretch")
 
 
