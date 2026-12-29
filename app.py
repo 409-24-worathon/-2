@@ -473,7 +473,6 @@ def qr_page():
         st.image(image.getvalue(), width=250)
         st.metric("ยอดที่ต้องชำระ", f"{satang / 100:,.2f} บาท", width="content")
         st.caption(f"รหัสอ้างอิง: {ref}", width="content")
-        st.info("QR Code นี้เป็นข้อมูลจำลอง ไม่ใช่ QR สำหรับโอนเงินจริง")
         st.button("ยืนยันการชำระเงิน (จำลอง)", type="primary", on_click=confirm_payment, width="stretch")
         st.button("ยกเลิก", on_click=go, args=("topup",), width="stretch")
 
